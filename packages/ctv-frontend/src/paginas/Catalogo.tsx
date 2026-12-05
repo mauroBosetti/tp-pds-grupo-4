@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { comprarPaquete, listarCatalogo, SinAutorizacion, type PaqueteDeCatalogo } from '@/api/paquetes'
 import { useAuthUsuario } from '@/auth/AuthUsuarioContext'
+import BuscadorDePaquetes from '@/components/BuscadorDePaquetes'
 import PuntajePromedio from '@/components/PuntajePromedio'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { destinosDisponibles, filtrarPorDestino } from './busquedaDePaquetes'
 
 interface PropiedadesListaDePaquetes {
   paquetes: PaqueteDeCatalogo[]
+  mensajeSiVacio: string
   paqueteComprandoId: string | null
   alComprar: (paquete: PaqueteDeCatalogo) => void
   alVerMas: (paquete: PaqueteDeCatalogo) => void
@@ -15,6 +18,7 @@ interface PropiedadesListaDePaquetes {
 
 function ListaDePaquetes({
   paquetes,
+  mensajeSiVacio,
   paqueteComprandoId,
   alComprar,
   alVerMas,
@@ -22,7 +26,7 @@ function ListaDePaquetes({
   if (paquetes.length === 0) {
     return (
       <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground text-center">
-        Todavía no hay paquetes disponibles.
+        {mensajeSiVacio}
       </p>
     )
   }
@@ -73,6 +77,8 @@ export default function Catalogo() {
   const [error, setError] = useState('')
   const [confirmacion, setConfirmacion] = useState('')
   const [paqueteComprandoId, setPaqueteComprandoId] = useState<string | null>(null)
+  const [destinoEscrito, setDestinoEscrito] = useState('')
+  const [destinoBuscado, setDestinoBuscado] = useState('')
 
   function salir() {
     cerrarSesion()
@@ -109,36 +115,52 @@ export default function Catalogo() {
       })
   }, [])
 
+  const paquetesDelDestino = paquetes ? filtrarPorDestino(paquetes, destinoBuscado) : null
+  const hayBusquedaActiva = destinoBuscado.trim() !== ''
+
   return (
-    <main className="flex flex-1 items-start justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-4xl">
-        <CardHeader>
-          <CardTitle>Catálogo de paquetes</CardTitle>
-          <CardDescription>Elegí un paquete para comprar sus vuelos de ida y vuelta</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          {confirmacion && (
-            <p role="status" className="text-sm text-green-700">
-              {confirmacion}
-            </p>
-          )}
-          {paquetes === null ? (
-            <p className="text-sm text-muted-foreground">Cargando catálogo...</p>
-          ) : (
-            <ListaDePaquetes
-              paquetes={paquetes}
-              paqueteComprandoId={paqueteComprandoId}
-              alComprar={comprar}
-              alVerMas={(paquete) => navegar(`/paquetes/${paquete.id}`)}
-            />
-          )}
-        </CardContent>
-      </Card>
-    </main>
+    <>
+      <BuscadorDePaquetes
+        destinos={paquetes ? destinosDisponibles(paquetes) : []}
+        destinoEscrito={destinoEscrito}
+        alEscribir={setDestinoEscrito}
+        alBuscar={() => setDestinoBuscado(destinoEscrito)}
+      />
+      <main className="flex flex-1 items-start justify-center bg-celeste-nube/40 p-4">
+        <Card className="w-full max-w-4xl">
+          <CardHeader>
+            <CardTitle>{hayBusquedaActiva ? `Paquetes a ${destinoBuscado.trim()}` : 'Paquetes disponibles'}</CardTitle>
+            <CardDescription>Elegí un paquete para comprar sus vuelos de ida y vuelta</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            {confirmacion && (
+              <p role="status" className="text-sm text-verde-confirmacion">
+                {confirmacion}
+              </p>
+            )}
+            {paquetesDelDestino === null ? (
+              <p className="text-sm text-muted-foreground">Cargando catálogo...</p>
+            ) : (
+              <ListaDePaquetes
+                paquetes={paquetesDelDestino}
+                mensajeSiVacio={
+                  hayBusquedaActiva
+                    ? `No hay paquetes a ${destinoBuscado.trim()} por ahora.`
+                    : 'Todavía no hay paquetes disponibles.'
+                }
+                paqueteComprandoId={paqueteComprandoId}
+                alComprar={comprar}
+                alVerMas={(paquete) => navegar(`/paquetes/${paquete.id}`)}
+              />
+            )}
+          </CardContent>
+        </Card>
+      </main>
+    </>
   )
 }
