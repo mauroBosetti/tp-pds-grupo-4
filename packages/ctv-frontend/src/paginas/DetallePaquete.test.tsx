@@ -101,8 +101,8 @@ describe('DetallePaquete', () => {
 
     renderizar()
 
-    expect(await screen.findByRole('heading', { name: 'Hotel Alvear' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Sin foto de Hotel Alvear' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Hotel Plaza' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Plaza/ })).toHaveAttribute('src', 'https://ejemplo.com/hotel.jpg')
   })
 
   it('compra el paquete al presionar Comprar', async () => {
