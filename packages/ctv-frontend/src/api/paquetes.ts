@@ -66,8 +66,14 @@ export interface ComentarioDePaquete {
   comentario: string
 }
 
+export interface VuelosDelPaquete {
+  ida: Vuelo | null
+  vuelta: Vuelo | null
+}
+
 export interface DetalleDePaquete extends PaqueteDeCatalogo {
   comentarios: ComentarioDePaquete[]
+  vuelos: VuelosDelPaquete
 }
 
 export class SinAutorizacion extends Error {}
