@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { comprarPaquete, listarCatalogo, SinAutorizacion, type PaqueteDeCatalogo } from '@/api/paquetes'
 import { useAuthUsuario } from '@/auth/AuthUsuarioContext'
 import BuscadorDePaquetes from '@/components/BuscadorDePaquetes'
+import ImagenDeHotel from '@/components/ImagenDeHotel'
 import PuntajePromedio from '@/components/PuntajePromedio'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -31,37 +32,41 @@ function ListaDePaquetes({
     )
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
       {paquetes.map((paquete) => (
         <li
           key={paquete.id}
-          className="flex items-center justify-between rounded-md border p-3 text-sm"
+          className="flex flex-col overflow-hidden rounded-xl border border-linea-suave bg-white"
         >
-          <span className="flex flex-col">
-            <span className="font-medium">{paquete.nombre}</span>
-            <span className="text-xs text-muted-foreground">
+          <ImagenDeHotel hotel={paquete.hotel} />
+          <span className="flex flex-1 flex-col gap-2 p-4 text-sm">
+            <span className="font-heading text-base font-bold text-azul-despegue">{paquete.nombre}</span>
+            <span className="text-xs text-gris-pista">
               {paquete.origen} → {paquete.destino}
             </span>
-            <span className="text-xs text-muted-foreground">{paquete.agencia.nombre}</span>
+            <span className="text-xs text-gris-pista">
+              {paquete.hotel.nombre} · {paquete.hotel.ciudad}
+            </span>
+            <span className="text-xs text-gris-pista">{paquete.agencia.nombre}</span>
             <PuntajePromedio
               puntajePromedio={paquete.puntajePromedio}
               cantidadDePuntajes={paquete.cantidadDePuntajes}
             />
-          </span>
-          <span className="flex flex-col items-end gap-2">
-            <span className="font-medium">${paquete.precio}</span>
-            <span className="flex gap-2">
-              <Button type="button" size="sm" variant="outline" onClick={() => alVerMas(paquete)}>
-                Ver más
-              </Button>
-              <Button
-                type="button"
-                size="sm"
+            <span className="mt-auto flex items-center justify-between gap-2 pt-3">
+              <span className="font-heading text-lg font-bold text-azul-despegue">${paquete.precio}</span>
+              <span className="flex gap-2">
+                <Button type="button" size="sm" variant="outline" onClick={() => alVerMas(paquete)}>
+                  Ver más
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
                   disabled={paqueteComprandoId !== null}
-                onClick={() => alComprar(paquete)}
-              >
-                {paqueteComprandoId === paquete.id ? 'Comprando...' : 'Comprar'}
-              </Button>
+                  onClick={() => alComprar(paquete)}
+                >
+                  {paqueteComprandoId === paquete.id ? 'Comprando...' : 'Comprar'}
+                </Button>
+              </span>
             </span>
           </span>
         </li>
@@ -127,7 +132,7 @@ export default function Catalogo() {
         alBuscar={() => setDestinoBuscado(destinoEscrito)}
       />
       <main className="flex flex-1 items-start justify-center bg-celeste-nube/40 p-4">
-        <Card className="w-full max-w-4xl">
+        <Card className="w-full max-w-6xl">
           <CardHeader>
             <CardTitle>{hayBusquedaActiva ? `Paquetes a ${destinoBuscado.trim()}` : 'Paquetes disponibles'}</CardTitle>
             <CardDescription>Elegí un paquete para comprar sus vuelos de ida y vuelta</CardDescription>

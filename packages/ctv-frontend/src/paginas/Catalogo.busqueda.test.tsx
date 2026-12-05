@@ -18,6 +18,7 @@ function paquete(id: string, destino: string): PaqueteDeCatalogo {
     vueloVueltaId: 2,
     agenciaId: 'ag-1',
     agencia: { id: 'ag-1', nombre: 'Turismo Sur' },
+    hotel: { id: 'h-ag-1', nombre: 'Hotel de prueba', direccion: 'Av. Prueba 123', pais: 'Argentina', ciudad: 'Madrid', imagen: '' },
     puntajePromedio: null,
     cantidadDePuntajes: 0,
   }
