@@ -4,6 +4,7 @@ import {
   buscarPuntajesDeTodosLosPaquetes,
 } from '../opiniones/opinionesRepositorio.js'
 import { resumirPuntajes } from '../opiniones/resumenDePuntajes.js'
+import { obtenerVuelosDelPaquete } from './vuelosDelPaquete.js'
 import { ClienteInexistente } from '../usuariosCliente/clienteInexistente.js'
 import { buscarUsuarioClientePorCuentaId } from '../usuariosCliente/usuariosClienteRepositorio.js'
 import { venderVuelos } from '../vuelos/clienteVuelos.js'
@@ -96,7 +97,7 @@ export async function obtenerDetalleDePaquete(paqueteId: string) {
   const comentarios = opiniones.flatMap(({ comentario, puntaje, usuarioCliente }) =>
     comentario === null ? [] : [{ autor: usuarioCliente.nombre, puntaje, comentario }],
   )
-  return { ...paquete, ...resumirPuntajes(puntajes), comentarios }
+  return { ...paquete, ...resumirPuntajes(puntajes), comentarios, vuelos: await obtenerVuelosDelPaquete(paquete) }
 }
 
 export async function comprarPaquete(paqueteId: string, cuentaId: string) {

@@ -47,7 +47,18 @@ export interface ResumenDePuntajes {
   cantidadDePuntajes: number
 }
 
-export interface PaqueteDeCatalogo extends PaqueteConAgencia, ResumenDePuntajes {}
+export interface HotelDePaquete {
+  id: string
+  nombre: string
+  direccion: string
+  pais: string
+  ciudad: string
+  imagen: string
+}
+
+export interface PaqueteDeCatalogo extends PaqueteConAgencia, ResumenDePuntajes {
+  hotel: HotelDePaquete
+}
 
 export interface ComentarioDePaquete {
   autor: string
@@ -55,8 +66,14 @@ export interface ComentarioDePaquete {
   comentario: string
 }
 
+export interface VuelosDelPaquete {
+  ida: Vuelo | null
+  vuelta: Vuelo | null
+}
+
 export interface DetalleDePaquete extends PaqueteDeCatalogo {
   comentarios: ComentarioDePaquete[]
+  vuelos: VuelosDelPaquete
 }
 
 export class SinAutorizacion extends Error {}
