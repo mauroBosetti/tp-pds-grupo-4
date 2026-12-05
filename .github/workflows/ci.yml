@@ -176,6 +176,12 @@ jobs:
           TEST_DATABASE_URL: postgresql://vuelos_test:vuelos_test@localhost:5432/vuelos_test
         run: npm run test:coverage
 
+      - name: Ubicar rutas de cobertura desde la raíz del repo
+        run: |
+          for paquete in api-vuelos ctv-backend ctv-frontend; do
+            sed -i "s#^SF:#SF:packages/${paquete}/#" "packages/${paquete}/coverage/lcov.info"
+          done
+
       - name: Ejecutar análisis en SonarCloud
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
