@@ -44,7 +44,7 @@ function ListaDeComentarios({ comentarios }: { comentarios: ComentarioDePaquete[
   )
 }
 
-function SeccionDeHotel({ hotel }: { hotel: HotelDePaquete }) {
+function SeccionDeHotel({ hotel }: Readonly<{ hotel: HotelDePaquete }>) {
   return (
     <section className="overflow-hidden rounded-xl border border-linea-suave">
       <ImagenDeHotel hotel={hotel} />
@@ -58,7 +58,7 @@ function SeccionDeHotel({ hotel }: { hotel: HotelDePaquete }) {
   )
 }
 
-function TarjetaDeVuelo({ titulo, vuelo }: { titulo: string; vuelo: Vuelo | null }) {
+function TarjetaDeVuelo({ titulo, vuelo }: Readonly<{ titulo: string; vuelo: Vuelo | null }>) {
   return (
     <div className="flex flex-1 flex-col gap-1 rounded-md border p-3 text-sm">
       <span className="text-xs font-medium uppercase text-gris-pista">{titulo}</span>
@@ -79,7 +79,7 @@ function TarjetaDeVuelo({ titulo, vuelo }: { titulo: string; vuelo: Vuelo | null
   )
 }
 
-function SeccionDeVuelos({ paquete }: { paquete: DetalleDePaquete }) {
+function SeccionDeVuelos({ paquete }: Readonly<{ paquete: DetalleDePaquete }>) {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="flex items-center gap-2 text-sm font-medium">
@@ -105,7 +105,7 @@ export default function DetallePaquete() {
 
   function salir() {
     cerrarSesion()
-    navegar('/login')
+    void navegar('/login')
   }
 
   async function comprar() {
@@ -161,9 +161,7 @@ export default function DetallePaquete() {
             </p>
           )}
           {confirmacion && (
-            <p role="status" className="text-sm text-verde-confirmacion">
-              {confirmacion}
-            </p>
+            <output className="block text-sm text-verde-confirmacion">{confirmacion}</output>
           )}
           {paquete === null && !error && (
             <p className="text-sm text-muted-foreground">Cargando paquete...</p>

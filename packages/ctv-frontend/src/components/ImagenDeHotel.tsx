@@ -6,7 +6,7 @@ interface PropiedadesImagenDeHotel {
   hotel: HotelDePaquete
 }
 
-export default function ImagenDeHotel({ hotel }: PropiedadesImagenDeHotel) {
+export default function ImagenDeHotel({ hotel }: Readonly<PropiedadesImagenDeHotel>) {
   const [noSeCarga, setNoSeCarga] = useState(false)
 
   if (hotel.imagen === '' || noSeCarga) {
