@@ -3,7 +3,7 @@ import {createApp} from "./app.js";
 import {logger} from "./logging/logger.js"
 
 const port = Number(process.env.PORT) || 4001;
-const connectionString = process.env.DATABASE_URL || "postgresql://postgres:root@localhost:5432/db_vuelos"; // TODO sacar a un .env.dev
+const connectionString = process.env.DATABASE_URL || "postgresql://vuelos:vuelos@localhost:5432/vuelos"; // TODO sacar a un .env.dev
 
 process.env.PORT || logger.warn("port_no_especificado");
 process.env.DATABASE_URL || logger.warn("database_url_no_especificada");
