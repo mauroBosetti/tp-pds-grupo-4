@@ -70,7 +70,7 @@ export default function AdminDashboard() {
       } catch (fallo) {
         if (fallo instanceof SinAutorizacion) {
           cerrarSesion()
-          navegar('/admin/login')
+          void navegar('/admin/login')
           return
         }
         setError('No se pudieron cargar los datos del panel de administración.')
@@ -78,7 +78,7 @@ export default function AdminDashboard() {
         setCargando(false)
       }
     }
-    cargarDatos()
+    void cargarDatos()
   }, [cerrarSesion, navegar])
 
   if (cargando) {

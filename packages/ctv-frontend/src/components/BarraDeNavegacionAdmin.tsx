@@ -16,7 +16,7 @@ export default function BarraDeNavegacionAdmin() {
 
   function salir() {
     cerrarSesion()
-    navegar('/admin/login')
+    void navegar('/admin/login')
   }
 
   return (
