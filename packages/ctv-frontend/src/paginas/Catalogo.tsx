@@ -23,7 +23,7 @@ function ListaDePaquetes({
   paqueteComprandoId,
   alComprar,
   alVerMas,
-}: PropiedadesListaDePaquetes) {
+}: Readonly<PropiedadesListaDePaquetes>) {
   if (paquetes.length === 0) {
     return (
       <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground text-center">
@@ -144,9 +144,7 @@ export default function Catalogo() {
               </p>
             )}
             {confirmacion && (
-              <p role="status" className="text-sm text-verde-confirmacion">
-                {confirmacion}
-              </p>
+              <output className="block text-sm text-verde-confirmacion">{confirmacion}</output>
             )}
             {paquetesDelDestino === null ? (
               <p className="text-sm text-muted-foreground">Cargando catálogo...</p>

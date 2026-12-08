@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { Button } from '@/components/ui/button'
 
 interface PropiedadesBuscadorDePaquetes {
@@ -13,8 +13,8 @@ export default function BuscadorDePaquetes({
   destinoEscrito,
   alEscribir,
   alBuscar,
-}: PropiedadesBuscadorDePaquetes) {
-  function enviar(evento: FormEvent<HTMLFormElement>) {
+}: Readonly<PropiedadesBuscadorDePaquetes>) {
+  function enviar(evento: SubmitEvent<HTMLFormElement>) {
     evento.preventDefault()
     alBuscar()
   }
@@ -32,7 +32,7 @@ export default function BuscadorDePaquetes({
           className="flex w-full flex-col gap-2 rounded-xl border border-linea-suave bg-white p-3 text-left text-tinta md:flex-row md:items-end"
         >
           <label className="flex flex-1 flex-col gap-1 text-xs font-medium text-gris-pista">
-            Destino
+            <span>Destino</span>
             <input
               type="text"
               list="destinos-disponibles"
