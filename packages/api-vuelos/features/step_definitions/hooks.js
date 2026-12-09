@@ -1,3 +1,4 @@
+import  'dotenv/config'
 import { Before, After, BeforeAll, AfterAll } from "@cucumber/cucumber";
 import { Pool } from "pg";
 import { readFileSync } from "node:fs";
@@ -7,7 +8,7 @@ import { createApp } from "../../src/app.js";
 import {logger} from "../../src/logging/logger.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const connectionString = process.env.TEST_DATABASE_URL || "postgresql://vuelos_test:vuelos_test@localhost:5434/vuelos_test";
+const connectionString = process.env.VUELOS_TEST_DATABASE_URL || "postgresql://vuelos_test:vuelos_test@localhost:5432/vuelos_test";
 
 export const pool = new Pool({ connectionString });
 export const app = createApp(pool);
