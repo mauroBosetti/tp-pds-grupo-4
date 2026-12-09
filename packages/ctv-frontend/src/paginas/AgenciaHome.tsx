@@ -71,7 +71,6 @@ export default function AgenciaHome() {
               size="icon"
               aria-label="Crear paquete"
               onClick={() => navegar('/agencia/paquetes/nuevo')}
-              data-testid={'crear-paquete'}
             >
               <Plus />
             </Button>
