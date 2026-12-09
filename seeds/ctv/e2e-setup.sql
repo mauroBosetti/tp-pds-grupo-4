@@ -4,6 +4,8 @@ INSERT INTO agencia (id, nombre, codigo_de_grupo) VALUES
 
 INSERT INTO cuenta (id, email, hash_clave) VALUES
     ('c0000000-0000-4000-8000-000000000001', 'admin1@ctv.com', '$2b$10$SdBOFaqi6QfxJDH6.ZyaBOUQGe7y.wJplEmTusDDRNufax5rr/e4K');
+INSERT INTO usuario_administrador (id, nombre, cuenta_id) VALUES
+    ('d0000000-0000-4000-8000-000000000001', 'admin uno', 'c0000000-0000-4000-8000-000000000001');
 
 
 INSERT INTO hotel (id, nombre, direccion, ciudad, pais, imagen) VALUES
