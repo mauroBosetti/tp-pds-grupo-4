@@ -7,3 +7,4 @@ playwright-report/
 coverage/
 # Valores locales de Kubernetes (contraseñas)
 k8s/valores-locales.yaml
+.env
