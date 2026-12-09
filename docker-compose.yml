@@ -112,11 +112,6 @@ services:
 
   db-ctv:
     image: docker.io/library/postgres:16-alpine
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U ctv -d ctv" ]
-      interval: 2s
-      timeout: 3s
-      retries: 30
     environment:
       POSTGRES_USER: ctv
       POSTGRES_PASSWORD: ctv
@@ -129,11 +124,6 @@ services:
 
   db-vuelos:
     image: docker.io/library/postgres:16-alpine
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U vuelos -d vuelos" ]
-      interval: 2s
-      timeout: 3s
-      retries: 30
     environment:
       POSTGRES_USER: vuelos
       POSTGRES_PASSWORD: vuelos
@@ -180,10 +170,8 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
     restart: unless-stopped
     depends_on:
-      db-ctv:
-        condition: service_healthy
-      api-vuelos:
-        condition: service_started
+      - db-ctv
+      - api-vuelos
 
   ctv-frontend:
     build: ./packages/ctv-frontend
@@ -206,8 +194,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
     restart: unless-stopped
     depends_on:
-      db-vuelos:
-        condition: service_healthy
+      - db-vuelos
 
 volumes:
   db-ctv-data:
