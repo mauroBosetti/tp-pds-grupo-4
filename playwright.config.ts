@@ -1,8 +1,8 @@
+import 'dotenv/config'
 import { defineConfig, devices } from '@playwright/test'
 
-const DB_CTV = 'postgresql://ctv:ctv@127.0.0.1:5432/ctv'
-const DB_VUELOS = 'postgresql://vuelos:vuelos@127.0.0.1:5433/vuelos'
-
+const DB_CTV = process.env.DATABASE_URL || 'postgresql://ctv:ctv@127.0.0.1:5432/ctv'
+const DB_VUELOS = process.env.VUELOS_DATABASE_URL || 'postgresql://vuelos:vuelos@127.0.0.1:5433/vuelos'
 export default defineConfig({
   testDir: './e2e',
   globalSetup: './e2e/global-setup.ts',

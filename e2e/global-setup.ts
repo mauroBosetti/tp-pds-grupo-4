@@ -1,10 +1,11 @@
+import 'dotenv/config'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 
 export default async function globalSetup() {
   const raizRepo = path.resolve(__dirname, '..')
   const vuelosDbUrl =
-    process.env.VUELOS_DB_URL ?? 'postgresql://vuelos:vuelos@localhost:5433/vuelos'
+    process.env.VUELOS_DATABASE_URL ?? 'postgresql://vuelos:vuelos@localhost:5433/vuelos'
   const ctvDbUrl =
     process.env.CTV_DB_URL ?? 'postgresql://ctv:ctv@localhost:5432/ctv'
 
