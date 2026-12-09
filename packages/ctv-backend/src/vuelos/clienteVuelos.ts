@@ -19,24 +19,6 @@ interface OpcionesDeLlamada {
   body?: string
 }
 
-function encabezadosDeSalida(opciones: OpcionesDeLlamada): Record<string, string> {
-  const encabezados: Record<string, string> = {}
-  if (opciones.body) {
-    encabezados['Content-Type'] = 'application/json'
-  }
-  const requestId = obtenerRequestId()
-  if (requestId) {
-    encabezados['x-request-id'] = requestId
-  }
-  return encabezados
-}
-
-function nivelSegunEstado(estado: number) {
-  if (estado >= 500) return 'error'
-  if (estado >= 400) return 'warn'
-  return 'info'
-}
-
 async function llamarApiVuelos(
   operacion: string,
   detalle: Record<string, unknown>,
