@@ -7,7 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --color-azul-despegue: #0A2A6B;
+    --color-azul-despegue: #A00;
     --color-azul-ruta: #1E63E9;
     --color-naranja-vuelo: #FF6B2C;
     --color-amarillo-sol: #FFC629;
