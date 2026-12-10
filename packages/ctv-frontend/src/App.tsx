@@ -23,7 +23,7 @@ export default function App() {
       <AuthUsuarioProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Navigate to="/admin" replace />} />
+            <Route path="/" element={<Navigate to="/catalogo" replace />} />
             <Route path="/admin/login" element={<LoginAdministrador />} />
             <Route element={<RutaAdministrador />}>
               <Route element={<LayoutAdministrador />}>
