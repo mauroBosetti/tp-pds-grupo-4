@@ -1,13 +1,26 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/montserrat";
+@import "@fontsource-variable/open-sans";
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+    --color-azul-despegue: #0A2A6B;
+    --color-azul-ruta: #1E63E9;
+    --color-naranja-vuelo: #FF6B2C;
+    --color-amarillo-sol: #FFC629;
+    --color-celeste-nube: #EAF2FF;
+    --color-tinta: #1B2236;
+    --color-gris-pista: #5F6B7F;
+    --color-verde-confirmacion: #1FA971;
+    --color-linea-suave: #D5E0F2;
+}
+
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    --font-heading: 'Montserrat Variable', sans-serif;
+    --font-sans: 'Open Sans Variable', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,38 +62,38 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --background: #FFFFFF;
+    --foreground: var(--color-tinta);
+    --card: #FFFFFF;
+    --card-foreground: var(--color-tinta);
+    --popover: #FFFFFF;
+    --popover-foreground: var(--color-tinta);
+    --primary: var(--color-naranja-vuelo);
+    --primary-foreground: #FFFFFF;
+    --secondary: var(--color-celeste-nube);
+    --secondary-foreground: var(--color-azul-despegue);
+    --muted: var(--color-celeste-nube);
+    --muted-foreground: var(--color-gris-pista);
+    --accent: var(--color-celeste-nube);
+    --accent-foreground: var(--color-azul-despegue);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    --border: var(--color-linea-suave);
+    --input: var(--color-linea-suave);
+    --ring: var(--color-azul-ruta);
+    --chart-1: var(--color-azul-despegue);
+    --chart-2: var(--color-azul-ruta);
+    --chart-3: var(--color-naranja-vuelo);
+    --chart-4: var(--color-amarillo-sol);
+    --chart-5: var(--color-verde-confirmacion);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: var(--color-tinta);
+    --sidebar-primary: var(--color-azul-despegue);
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: var(--color-celeste-nube);
+    --sidebar-accent-foreground: var(--color-azul-despegue);
+    --sidebar-border: var(--color-linea-suave);
+    --sidebar-ring: var(--color-azul-ruta);
 }
 
 .dark {
@@ -126,5 +139,8 @@
     }
   html {
     @apply font-sans;
+    }
+  h1, h2, h3, h4 {
+    @apply font-heading;
     }
 }
