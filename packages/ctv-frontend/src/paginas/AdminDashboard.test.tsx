@@ -192,7 +192,7 @@ describe('AdminDashboard', () => {
     const botonOpiniones = screen.getByRole('button', { name: /Puntajes y Observaciones/i })
     await userEvent.click(botonOpiniones)
 
-    expect(screen.getAllByText('Puntajes y Observaciones (1)').length).toBe(2)
+    expect(screen.getAllByText('Puntajes y Observaciones (1)')).toHaveLength(2)
     expect(screen.getByText('"Increíble viaje"')).toBeInTheDocument()
     expect(screen.getByText('5 / 5')).toBeInTheDocument()
   })

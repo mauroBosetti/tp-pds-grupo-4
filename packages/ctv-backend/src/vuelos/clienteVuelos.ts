@@ -28,7 +28,8 @@ async function llamarApiVuelos(
   const duracionMs = () => Math.round((performance.now() - inicio) * 10) / 10
   try {
     const respuesta = await pedido()
-    const nivel = respuesta.status >= 500 ? 'error' : respuesta.status >= 400 ? 'warn' : 'info'
+    const nivelNoError = respuesta.status >= 400 ? 'warn' : 'info';
+    const nivel = respuesta.status >= 500 ? 'error' : nivelNoError
     logger[nivel](
       { operacion, estado: respuesta.status, duracionMs: duracionMs(), ...detalle },
       'llamada_api_vuelos',

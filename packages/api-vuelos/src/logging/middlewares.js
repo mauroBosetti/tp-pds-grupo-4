@@ -14,7 +14,10 @@ export function contextoDePeticion(req, res, next) {
     ejecutarConContexto({requestId}, next);
 }
 
-const nivelSegunEstado = (estado) => (estado >= 500 ? "error" : estado >= 400 ? "warn" : "info");
+const nivelSegunEstado = (estado) => {
+    const nivelNoError = estado >= 400 ? "warn" : "info";
+    return (estado >= 500 ? "error" : nivelNoError);
+};
 const rutaDe = (req) => (req.route ? `${req.baseUrl}${req.route.path}` : "sin_ruta");
 
 export function registrarPeticiones(req, res, next) {

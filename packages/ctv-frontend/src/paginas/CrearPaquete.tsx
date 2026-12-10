@@ -68,8 +68,8 @@ export default function CrearPaquete() {
   useEffect(() => {
     listarHoteles()
       .then(setHoteles)
-      .catch((fallo) => {
-        if (fallo instanceof SinAutorizacion) {
+      .catch((error) => {
+        if (error instanceof SinAutorizacion) {
           volverAlLogin()
         }
       })
@@ -98,8 +98,8 @@ export default function CrearPaquete() {
       ])
       setVuelosIda(ida)
       setVuelosVuelta(vuelta)
-    } catch (fallo) {
-      if (fallo instanceof SinAutorizacion) {
+    } catch (error) {
+      if (error instanceof SinAutorizacion) {
         volverAlLogin()
         return
       }
@@ -127,8 +127,8 @@ export default function CrearPaquete() {
         hotelId,
       })
       navegar('/agencia')
-    } catch (fallo) {
-      if (fallo instanceof SinAutorizacion) {
+    } catch (error) {
+      if (error instanceof SinAutorizacion) {
         volverAlLogin()
         return
       }
