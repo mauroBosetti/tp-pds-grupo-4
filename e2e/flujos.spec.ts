@@ -88,3 +88,53 @@ test.describe('Flujo completo de agencia: usuario se registra y crea paquete', (
     await expect(page.getByText(nombrePaquete)).toBeVisible()
   })
 })
+
+test.describe('Flujo completo de administrador: login, creación de agencia y creación de hotel', () => {
+  test('un administrador se loguea, crea una agencia y crea un hotel', async ({ page }) => {
+    const timestamp = Date.now()
+    const nombreAgencia = `Agencia E2E ${timestamp}`
+    const nombreHotel = `Hotel E2E ${timestamp}`
+
+    // 1. Login de administrador
+    await page.goto('/admin/login')
+    await page.getByLabel(/^email$/i).fill('admin1@ctv.com')
+    await page.getByLabel(/^contraseña$/i).fill('admin1234')
+
+    const respuestaLogin = page.waitForResponse(
+      (res) => res.url().includes('/api/auth/admin') && res.request().method() === 'POST',
+    )
+    await page.getByRole('button', { name: /^ingresar$/i }).click()
+    expect((await respuestaLogin).status()).toBe(200)
+
+    await expect(page).toHaveURL(/\/admin$/)
+
+    // 2. Crear agencia
+    await page.getByRole('link', { name: /nueva agencia/i }).click()
+    await expect(page).toHaveURL(/\/admin\/agencias\/nueva$/)
+
+    await page.getByLabel(/^nombre$/i).fill(nombreAgencia)
+    const respuestaAgencia = page.waitForResponse(
+      (res) => res.url().includes('/api/agencias') && res.request().method() === 'POST',
+    )
+    await page.getByRole('button', { name: /^crear$/i }).click()
+    expect((await respuestaAgencia).status()).toBe(201)
+
+    await expect(page).toHaveURL(/\/agencias\//)
+
+    // 3. Crear hotel
+    await page.goto('/admin/hoteles/nuevo')
+    await page.getByLabel(/^nombre$/i).fill(nombreHotel)
+    await page.getByLabel(/^dirección$/i).fill('Av. Corrientes 1234')
+    await page.getByLabel(/^país$/i).fill('Argentina')
+    await page.getByLabel(/^ciudad$/i).fill('Buenos Aires')
+    await page.getByLabel(/^imagen$/i).fill('https://example.com/hotel.jpg')
+
+    const respuestaHotel = page.waitForResponse(
+      (res) => res.url().includes('/api/hoteles') && res.request().method() === 'POST',
+    )
+    await page.getByRole('button', { name: /^crear$/i }).click()
+    expect((await respuestaHotel).status()).toBe(201)
+
+    await expect(page).toHaveURL(/\/admin$/)
+  })
+})
