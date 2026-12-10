@@ -7,7 +7,7 @@ import {
 import { crearCompra } from '../compras/comprasRepositorio.js'
 import { buscarUsuarioClientePorCuentaId } from '../usuariosCliente/usuariosClienteRepositorio.js'
 import { ClienteInexistente } from '../usuariosCliente/clienteInexistente.js'
-import { venderVuelos } from '../vuelos/clienteVuelos.js'
+import { ApiVuelosNoDisponible, buscarVuelos, venderVuelos } from '../vuelos/clienteVuelos.js'
 import {
   DatosDePaqueteInvalidos,
   PaqueteInexistente,
@@ -23,7 +23,11 @@ vi.mock('../db/cliente.js', () => ({
   },
 }))
 
-vi.mock('../vuelos/clienteVuelos.js', () => ({ venderVuelos: vi.fn() }))
+vi.mock('../vuelos/clienteVuelos.js', async (importarOriginal) => ({
+  ...(await importarOriginal<typeof import('../vuelos/clienteVuelos.js')>()),
+  venderVuelos: vi.fn(),
+  buscarVuelos: vi.fn(),
+}))
 vi.mock('../opiniones/opinionesRepositorio.js', () => ({
   buscarOpinionesDePaquete: vi.fn(),
   buscarPuntajesDeTodosLosPaquetes: vi.fn(),
@@ -40,6 +44,7 @@ const vender = vi.mocked(venderVuelos)
 const buscarPuntajes = vi.mocked(buscarPuntajesDeTodosLosPaquetes)
 const buscarOpiniones = vi.mocked(buscarOpinionesDePaquete)
 const registrarCompra = vi.mocked(crearCompra)
+const buscarVuelosDisponibles = vi.mocked(buscarVuelos)
 const buscarCliente = vi.mocked(buscarUsuarioClientePorCuentaId)
 
 const datosValidos = {
@@ -49,6 +54,7 @@ const datosValidos = {
   destino: 'Madrid',
   vueloIdaId: 1,
   vueloVueltaId: 2,
+  hotelId: 'hotel-1',
 }
 
 describe('registrarPaquete', () => {
@@ -78,8 +84,15 @@ describe('registrarPaquete', () => {
     expect(crearPaquete).not.toHaveBeenCalled()
   })
 
+  it('falla cuando el hotelId está vacío', async () => {
+    await expect(
+      registrarPaquete({ ...datosValidos, hotelId: '' }, agenciaId),
+    ).rejects.toBeInstanceOf(DatosDePaqueteInvalidos)
+    expect(crearPaquete).not.toHaveBeenCalled()
+  })
+
   it('crea el paquete asociándolo a la agencia del usuario', async () => {
-    crearPaquete.mockResolvedValue({ id: 'p-1', ...datosValidos, agenciaId })
+    crearPaquete.mockResolvedValue({ id: 'p-1', ...datosValidos, agenciaId, hotelId: 'hotel-1' })
 
     await registrarPaquete(datosValidos, agenciaId)
 
@@ -88,6 +101,7 @@ describe('registrarPaquete', () => {
     expect(argumentos.data.vueloIdaId).toBe(1)
     expect(argumentos.data.vueloVueltaId).toBe(2)
     expect(argumentos.data.agencia).toEqual({ connect: { id: agenciaId } })
+    expect(argumentos.data.hotel).toEqual({ connect: { id: 'hotel-1' } })
   })
 })
 
@@ -108,7 +122,10 @@ describe('obtenerCatalogoDePaquetes', () => {
     expect(catalogo).toHaveLength(1)
     expect(catalogo[0].agencia).toEqual({ id: agenciaId, nombre: 'Turismo Sur' })
     expect(buscarPaquetes).toHaveBeenCalledWith({
-      include: { agencia: { select: { id: true, nombre: true } } },
+      include: {
+        agencia: { select: { id: true, nombre: true } },
+        hotel: { select: { id: true, nombre: true, direccion: true, pais: true, ciudad: true, imagen: true } },
+      },
     })
   })
 })
@@ -186,6 +203,8 @@ describe('obtenerDetalleDePaquete', () => {
   beforeEach(() => {
     buscarPaquete.mockReset()
     buscarOpiniones.mockReset()
+    buscarVuelosDisponibles.mockReset()
+    buscarVuelosDisponibles.mockResolvedValue([])
   })
 
   it('devuelve el promedio y solo las opiniones que tienen comentario', async () => {
@@ -199,6 +218,28 @@ describe('obtenerDetalleDePaquete', () => {
 
     expect(detalle).toMatchObject({ puntajePromedio: 4, cantidadDePuntajes: 2 })
     expect(detalle.comentarios).toEqual([{ autor: 'Clara', puntaje: 5, comentario: 'Genial' }])
+  })
+
+  it('incluye la aerolínea y la fecha del vuelo de ida y de vuelta', async () => {
+    buscarPaquete.mockResolvedValue({ id: 'p-1', ...datosValidos, agenciaId: 'ag-1' })
+    buscarOpiniones.mockResolvedValue([])
+    const ida = { id_vuelo: datosValidos.vueloIdaId, aerolinea: 'Aerolíneas Test', origen: 'Buenos Aires', destino: 'Madrid', fecha: '2027-01-10', hora: '08:00', capacidad: 100, disponibilidad: 5 }
+    const vuelta = { ...ida, id_vuelo: datosValidos.vueloVueltaId, origen: 'Madrid', destino: 'Buenos Aires', fecha: '2027-01-20' }
+    buscarVuelosDisponibles.mockImplementation(async (origen) => (origen === 'Buenos Aires' ? [ida] : [vuelta]))
+
+    const detalle = await obtenerDetalleDePaquete('p-1')
+
+    expect(detalle.vuelos).toEqual({ ida, vuelta })
+  })
+
+  it('deja los vuelos sin datos cuando la API de vuelos no responde', async () => {
+    buscarPaquete.mockResolvedValue({ id: 'p-1', ...datosValidos, agenciaId: 'ag-1' })
+    buscarOpiniones.mockResolvedValue([])
+    buscarVuelosDisponibles.mockRejectedValue(new ApiVuelosNoDisponible())
+
+    const detalle = await obtenerDetalleDePaquete('p-1')
+
+    expect(detalle.vuelos).toEqual({ ida: null, vuelta: null })
   })
 
   it('falla cuando el paquete no existe', async () => {

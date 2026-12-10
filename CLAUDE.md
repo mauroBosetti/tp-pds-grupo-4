@@ -49,6 +49,12 @@ Monorepo con **npm workspaces**. Tres paquetes en `packages/`:
 El frontend consume al backend vía `VITE_API_URL` (por defecto `http://localhost:3000`).
 Ambos servicios se levantan juntos con Docker Compose.
 
+## Identidad visual
+
+Antes de tocar UI o material visual, leé [`docs/brand-kit.md`](docs/brand-kit.md): paleta,
+tipografías y reglas del logo. En el frontend, usá los tokens de Tailwind (`bg-primary`,
+`text-azul-despegue`, `font-heading`, etc.) y no colores hexadecimales sueltos en los componentes.
+
 ## Comandos
 
 Desde la raíz, apuntando a cada workspace:

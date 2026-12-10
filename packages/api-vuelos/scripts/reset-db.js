@@ -6,8 +6,8 @@ import {dirname, join} from "node:path";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const destinos = {
-    dev: process.env.DATABASE_URL || "postgresql://vuelos:vuelos@localhost:5433/vuelos",
-    test: process.env.TEST_DATABASE_URL || "postgresql://vuelos_test:vuelos_test@localhost:5434/vuelos_test",
+    dev: process.env.VUELOS_DATABASE_URL || "postgresql://vuelos:vuelos@localhost:5432/vuelos",
+    test: process.env.VUELOS_TEST_DATABASE_URL || "postgresql://vuelos_test:vuelos_test@localhost:5434/vuelos_test",
 };
 
 const destino = process.argv[2] ?? "dev";

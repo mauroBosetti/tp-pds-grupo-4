@@ -4,6 +4,7 @@ import {
   buscarPuntajesDeTodosLosPaquetes,
 } from '../opiniones/opinionesRepositorio.js'
 import { resumirPuntajes } from '../opiniones/resumenDePuntajes.js'
+import { obtenerVuelosDelPaquete } from './vuelosDelPaquete.js'
 import { ClienteInexistente } from '../usuariosCliente/clienteInexistente.js'
 import { buscarUsuarioClientePorCuentaId } from '../usuariosCliente/usuariosClienteRepositorio.js'
 import { venderVuelos } from '../vuelos/clienteVuelos.js'
@@ -14,6 +15,7 @@ import {
   buscarPaquetePorId,
   buscarPaqueteConAgencia,
 } from './paquetesRepositorio.js'
+import { logger } from '../logging/logger.js'
 
 export class PaqueteInexistente extends Error {
   constructor() {
@@ -34,6 +36,7 @@ export interface DatosPaquete {
   destino: unknown
   vueloIdaId: unknown
   vueloVueltaId: unknown
+  hotelId: unknown
 }
 
 function esTextoVacio(valor: unknown): boolean {
@@ -49,10 +52,10 @@ function esIdentificadorDeVuelo(valor: unknown): boolean {
 }
 
 export async function registrarPaquete(datos: DatosPaquete, agenciaId: string) {
-  const { nombre, precio, origen, destino, vueloIdaId, vueloVueltaId } = datos
+  const { nombre, precio, origen, destino, vueloIdaId, vueloVueltaId, hotelId } = datos
   const hayCamposDeTextoVacios = [nombre, origen, destino].some(esTextoVacio)
   const hayVuelosInvalidos = ![vueloIdaId, vueloVueltaId].every(esIdentificadorDeVuelo)
-  if (hayCamposDeTextoVacios || !esEnteroPositivo(precio) || hayVuelosInvalidos) {
+  if (hayCamposDeTextoVacios || !esEnteroPositivo(precio) || hayVuelosInvalidos || esTextoVacio(hotelId)) {
     throw new DatosDePaqueteInvalidos()
   }
   return crearPaquete({
@@ -63,6 +66,7 @@ export async function registrarPaquete(datos: DatosPaquete, agenciaId: string) {
     vueloIdaId: vueloIdaId as number,
     vueloVueltaId: vueloVueltaId as number,
     agenciaId,
+    hotelId: hotelId as string,
   })
 }
 
@@ -93,7 +97,7 @@ export async function obtenerDetalleDePaquete(paqueteId: string) {
   const comentarios = opiniones.flatMap(({ comentario, puntaje, usuarioCliente }) =>
     comentario === null ? [] : [{ autor: usuarioCliente.nombre, puntaje, comentario }],
   )
-  return { ...paquete, ...resumirPuntajes(puntajes), comentarios }
+  return { ...paquete, ...resumirPuntajes(puntajes), comentarios, vuelos: await obtenerVuelosDelPaquete(paquete) }
 }
 
 export async function comprarPaquete(paqueteId: string, cuentaId: string) {
@@ -109,6 +113,18 @@ export async function comprarPaquete(paqueteId: string, cuentaId: string) {
     [paquete.vueloIdaId, paquete.vueloVueltaId],
     usuarioCliente.nombre,
   )
-  await crearCompra({ usuarioClienteId: usuarioCliente.id, paqueteId })
+  
+  const datosDeLaCompra = {
+    idVenta: venta.id_venta,
+    paqueteId,
+    usuarioClienteId: usuarioCliente.id,
+  }
+  try {
+    await crearCompra({ usuarioClienteId: usuarioCliente.id, paqueteId })
+  } catch (error) {
+    logger.error({ err: error, ...datosDeLaCompra }, 'compra_inconsistente')
+    throw error
+  }
+  logger.info(datosDeLaCompra, 'compra_registrada')
   return venta
 }
