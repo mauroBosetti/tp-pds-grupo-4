@@ -142,7 +142,7 @@ powershell
 
 ```docker compose up -d db-vuelos-test```
 
-```export TEST_DATABASE_URL=postgresql://vuelos_test:vuelos_test@localhost:5434/vuelos_test```
+```export VUELOS_TEST_DATABASE_URL=postgresql://vuelos_test:vuelos_test@localhost:5434/vuelos_test```
 
 ```npm run test -w api-vuelos```
 

@@ -22,7 +22,7 @@ spec:
               import pg from "pg";
               import { readFileSync } from "node:fs";
 
-              const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+              const pool = new pg.Pool({ connectionString: process.env.VUELOS_DATABASE_URL });
               try {
                 const { rows } = await pool.query("SELECT to_regclass('vuelos') IS NOT NULL AS existe");
                 if (rows[0].existe) {
@@ -35,7 +35,7 @@ spec:
                 await pool.end();
               }
           env:
-            - name: DATABASE_URL
+            - name: VUELOS_DATABASE_URL
               valueFrom:
                 secretKeyRef:
                   name: {{ .Release.Name }}-secretos
