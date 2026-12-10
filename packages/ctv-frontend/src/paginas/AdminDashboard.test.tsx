@@ -16,6 +16,19 @@ function renderizar() {
   )
 }
 
+// Referencias estables: ambas son dependencias del useEffect
+const { navegar, cerrarSesion } = vi.hoisted(() => ({
+  navegar: vi.fn(),
+  cerrarSesion: vi.fn(),
+}))
+
+vi.mock('react-router-dom', () => ({ useNavigate: () => navegar }))
+vi.mock('@/auth/AuthAdministradorContext', () => ({
+  useAuthAdministrador: () => ({ cerrarSesion }),
+}))
+
+const CARGANDO = 'Cargando datos del panel...'
+
 const reportesMock = {
   topCompradores: [{ id: 'u1', nombre: 'Carlos Cliente', email: 'carlos@mail.com', cantidadCompras: 3 }],
   topDestinosRankeados: [{ destino: 'Cancún', puntajePromedio: 4.9, cantidadOpiniones: 12 }],
@@ -195,5 +208,78 @@ describe('AdminDashboard', () => {
     expect(screen.getAllByText('Puntajes y Observaciones (1)')).toHaveLength(2)
     expect(screen.getByText('"Increíble viaje"')).toBeInTheDocument()
     expect(screen.getByText('5 / 5')).toBeInTheDocument()
+  })
+})
+
+
+
+describe('AdminDashboard: carga de datos', () => {
+  beforeEach(() => {
+    vi.spyOn(adminApi, 'obtenerReportes').mockResolvedValue({
+      topCompradores: [],
+      topDestinosRankeados: [],
+      topAgencias: [],
+      topDestinosVendidos: [],
+    } as adminApi.ReportesUtilizacion)
+    vi.spyOn(adminApi, 'obtenerUsuarios').mockResolvedValue([])
+    vi.spyOn(adminApi, 'obtenerAgencias').mockResolvedValue([])
+    vi.spyOn(adminApi, 'obtenerTodasLasCompras').mockResolvedValue([])
+    vi.spyOn(adminApi, 'obtenerPaquetesDeInteres').mockResolvedValue([])
+    vi.spyOn(adminApi, 'obtenerPuntajesYObservaciones').mockResolvedValue([])
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    navegar.mockReset()
+    cerrarSesion.mockReset()
+  })
+
+  it('espera a cargarDatos y muestra los reportes', async () => {
+    render(<AdminDashboard />)
+
+    expect(screen.getByText(CARGANDO)).toBeInTheDocument()
+    expect(
+      await screen.findByText('Usuarios con más compras (Top 5)'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(CARGANDO)).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('muestra el error si cargarDatos falla por otro motivo', async () => {
+    vi.spyOn(adminApi, 'obtenerUsuarios').mockRejectedValue(new Error('fallo'))
+
+    render(<AdminDashboard />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudieron cargar los datos del panel de administración.',
+    )
+    expect(cerrarSesion).not.toHaveBeenCalled()
+    expect(navegar).not.toHaveBeenCalled()
+  })
+
+  it('ante SinAutorizacion cierra sesión y espera a que termine navegar', async () => {
+    vi.spyOn(adminApi, 'obtenerUsuarios').mockRejectedValue(
+      new adminApi.SinAutorizacion(),
+    )
+    let terminarNavegacion = () => {}
+    navegar.mockReturnValue(
+      new Promise<void>((resolve) => {
+        terminarNavegacion = resolve
+      }),
+    )
+
+    render(<AdminDashboard />)
+
+    await waitFor(() => expect(navegar).toHaveBeenCalledWith('/admin/login'))
+    expect(cerrarSesion).toHaveBeenCalledTimes(1)
+    // Mientras navegar no termine, no se ejecuta el finally
+    expect(screen.getByText(CARGANDO)).toBeInTheDocument()
+
+    terminarNavegacion()
+
+    await waitFor(() =>
+      expect(screen.queryByText(CARGANDO)).not.toBeInTheDocument(),
+    )
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
