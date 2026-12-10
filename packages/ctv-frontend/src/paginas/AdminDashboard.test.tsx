@@ -1,10 +1,29 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminDashboard from './AdminDashboard'
 import { AuthAdministradorProvider } from '@/auth/AuthAdministradorContext'
 import * as apiAdmin from '@/api/admin'
+
+// Referencias estables: ambas son dependencias del useEffect
+const { navegar, cerrarSesion } = vi.hoisted(() => ({
+  navegar: vi.fn(),
+  cerrarSesion: vi.fn(),
+}))
+
+// Mocks parciales: MemoryRouter y AuthAdministradorProvider siguen siendo los reales
+vi.mock('react-router-dom', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-router-dom')>()),
+  useNavigate: () => navegar,
+}))
+
+vi.mock('@/auth/AuthAdministradorContext', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/auth/AuthAdministradorContext')>()),
+  useAuthAdministrador: () => ({ cerrarSesion }),
+}))
+
+const CARGANDO = 'Cargando datos del panel...'
 
 function renderizar() {
   return render(
@@ -79,52 +98,46 @@ const opinionesMock: apiAdmin.OpinionDetalle[] = [
   },
 ]
 
+function mockearApi() {
+  vi.spyOn(apiAdmin, 'obtenerReportes').mockResolvedValue(reportesMock)
+  vi.spyOn(apiAdmin, 'obtenerUsuarios').mockResolvedValue(usuariosMock)
+  vi.spyOn(apiAdmin, 'obtenerAgencias').mockResolvedValue(agenciasMock)
+  vi.spyOn(apiAdmin, 'obtenerTodasLasCompras').mockResolvedValue(comprasMock)
+  vi.spyOn(apiAdmin, 'obtenerPaquetesDeInteres').mockResolvedValue(paquetesInteresMock)
+  vi.spyOn(apiAdmin, 'obtenerPuntajesYObservaciones').mockResolvedValue(opinionesMock)
+}
+
+async function abrirPestana(nombre: RegExp) {
+  renderizar()
+  await userEvent.click(await screen.findByRole('button', { name: nombre }))
+}
+
+beforeEach(() => {
+  mockearApi()
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  navegar.mockReset()
+  cerrarSesion.mockReset()
+})
+
 describe('AdminDashboard', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('muestra el panel y carga los reportes de utilización (Top 5)', async () => {
-    vi.spyOn(apiAdmin, 'obtenerReportes').mockResolvedValue(reportesMock)
-    vi.spyOn(apiAdmin, 'obtenerUsuarios').mockResolvedValue(usuariosMock)
-    vi.spyOn(apiAdmin, 'obtenerAgencias').mockResolvedValue(agenciasMock)
-    vi.spyOn(apiAdmin, 'obtenerTodasLasCompras').mockResolvedValue(comprasMock)
-    vi.spyOn(apiAdmin, 'obtenerPaquetesDeInteres').mockResolvedValue(paquetesInteresMock)
-    vi.spyOn(apiAdmin, 'obtenerPuntajesYObservaciones').mockResolvedValue(opinionesMock)
-
     renderizar()
 
-    await waitFor(() => {
-      expect(screen.getByText('Panel de Administración')).toBeInTheDocument()
-    })
-
-    // Reportes Top 5
+    expect(await screen.findByText('Panel de Administración')).toBeInTheDocument()
     expect(screen.getByText('Usuarios con más compras (Top 5)')).toBeInTheDocument()
     expect(screen.getByText('Destinos mejores rankeados (Top 5)')).toBeInTheDocument()
     expect(screen.getByText('Agencias con más ventas (Top 5)')).toBeInTheDocument()
     expect(screen.getByText('Destinos más vendidos (Top 5)')).toBeInTheDocument()
-
     expect(screen.getByText('Bariloche')).toBeInTheDocument()
     expect(screen.getByText('Cancún')).toBeInTheDocument()
     expect(screen.getByText('Turismo Sol')).toBeInTheDocument()
   })
 
   it('permite cambiar a la pestaña de Usuarios y Agencias', async () => {
-    vi.spyOn(apiAdmin, 'obtenerReportes').mockResolvedValue(reportesMock)
-    vi.spyOn(apiAdmin, 'obtenerUsuarios').mockResolvedValue(usuariosMock)
-    vi.spyOn(apiAdmin, 'obtenerAgencias').mockResolvedValue(agenciasMock)
-    vi.spyOn(apiAdmin, 'obtenerTodasLasCompras').mockResolvedValue(comprasMock)
-    vi.spyOn(apiAdmin, 'obtenerPaquetesDeInteres').mockResolvedValue(paquetesInteresMock)
-    vi.spyOn(apiAdmin, 'obtenerPuntajesYObservaciones').mockResolvedValue(opinionesMock)
-
-    renderizar()
-
-    await waitFor(() => {
-      expect(screen.getByText('Panel de Administración')).toBeInTheDocument()
-    })
-
-    const botonUsuarios = screen.getByRole('button', { name: /Usuarios y Agencias/i })
-    await userEvent.click(botonUsuarios)
+    await abrirPestana(/Usuarios y Agencias/i)
 
     expect(screen.getByText('Usuarios Registrados (2)')).toBeInTheDocument()
     expect(screen.getByText('Agencias Registradas (1)')).toBeInTheDocument()
@@ -133,21 +146,7 @@ describe('AdminDashboard', () => {
   })
 
   it('permite cambiar a la pestaña de Compras', async () => {
-    vi.spyOn(apiAdmin, 'obtenerReportes').mockResolvedValue(reportesMock)
-    vi.spyOn(apiAdmin, 'obtenerUsuarios').mockResolvedValue(usuariosMock)
-    vi.spyOn(apiAdmin, 'obtenerAgencias').mockResolvedValue(agenciasMock)
-    vi.spyOn(apiAdmin, 'obtenerTodasLasCompras').mockResolvedValue(comprasMock)
-    vi.spyOn(apiAdmin, 'obtenerPaquetesDeInteres').mockResolvedValue(paquetesInteresMock)
-    vi.spyOn(apiAdmin, 'obtenerPuntajesYObservaciones').mockResolvedValue(opinionesMock)
-
-    renderizar()
-
-    await waitFor(() => {
-      expect(screen.getByText('Panel de Administración')).toBeInTheDocument()
-    })
-
-    const botonCompras = screen.getByRole('button', { name: /Compras/i })
-    await userEvent.click(botonCompras)
+    await abrirPestana(/Compras/i)
 
     expect(screen.getByText('Compras Realizadas (1)')).toBeInTheDocument()
     expect(screen.getByText('Semana en Cancún')).toBeInTheDocument()
@@ -155,45 +154,62 @@ describe('AdminDashboard', () => {
   })
 
   it('permite cambiar a la pestaña de Paquetes de Interés', async () => {
-    vi.spyOn(apiAdmin, 'obtenerReportes').mockResolvedValue(reportesMock)
-    vi.spyOn(apiAdmin, 'obtenerUsuarios').mockResolvedValue(usuariosMock)
-    vi.spyOn(apiAdmin, 'obtenerAgencias').mockResolvedValue(agenciasMock)
-    vi.spyOn(apiAdmin, 'obtenerTodasLasCompras').mockResolvedValue(comprasMock)
-    vi.spyOn(apiAdmin, 'obtenerPaquetesDeInteres').mockResolvedValue(paquetesInteresMock)
-    vi.spyOn(apiAdmin, 'obtenerPuntajesYObservaciones').mockResolvedValue(opinionesMock)
-
-    renderizar()
-
-    await waitFor(() => {
-      expect(screen.getByText('Panel de Administración')).toBeInTheDocument()
-    })
-
-    const botonInteres = screen.getByRole('button', { name: /Paquetes de Interés/i })
-    await userEvent.click(botonInteres)
+    await abrirPestana(/Paquetes de Interés/i)
 
     expect(screen.getByText('Paquetes de Interés Guardados (1)')).toBeInTheDocument()
     expect(screen.getByText('Semana en Cancún')).toBeInTheDocument()
   })
 
   it('permite cambiar a la pestaña de Puntajes y Observaciones', async () => {
-    vi.spyOn(apiAdmin, 'obtenerReportes').mockResolvedValue(reportesMock)
-    vi.spyOn(apiAdmin, 'obtenerUsuarios').mockResolvedValue(usuariosMock)
-    vi.spyOn(apiAdmin, 'obtenerAgencias').mockResolvedValue(agenciasMock)
-    vi.spyOn(apiAdmin, 'obtenerTodasLasCompras').mockResolvedValue(comprasMock)
-    vi.spyOn(apiAdmin, 'obtenerPaquetesDeInteres').mockResolvedValue(paquetesInteresMock)
-    vi.spyOn(apiAdmin, 'obtenerPuntajesYObservaciones').mockResolvedValue(opinionesMock)
+    await abrirPestana(/Puntajes y Observaciones/i)
+
+    expect(screen.getAllByText('Puntajes y Observaciones (1)')).toHaveLength(2)
+    expect(screen.getByText('"Increíble viaje"')).toBeInTheDocument()
+    expect(screen.getByText('5 / 5')).toBeInTheDocument()
+  })
+})
+
+describe('AdminDashboard: carga de datos', () => {
+  it('muestra el estado de carga hasta que llegan los datos', async () => {
+    renderizar()
+
+    expect(screen.getByText(CARGANDO)).toBeInTheDocument()
+    expect(await screen.findByText('Panel de Administración')).toBeInTheDocument()
+    expect(screen.queryByText(CARGANDO)).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('muestra el error si cargarDatos falla por otro motivo', async () => {
+    vi.spyOn(apiAdmin, 'obtenerUsuarios').mockRejectedValue(new Error('fallo'))
 
     renderizar()
 
-    await waitFor(() => {
-      expect(screen.getByText('Panel de Administración')).toBeInTheDocument()
-    })
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudieron cargar los datos del panel de administración.',
+    )
+    expect(cerrarSesion).not.toHaveBeenCalled()
+    expect(navegar).not.toHaveBeenCalled()
+  })
 
-    const botonOpiniones = screen.getByRole('button', { name: /Puntajes y Observaciones/i })
-    await userEvent.click(botonOpiniones)
+  it('ante SinAutorizacion cierra sesión y espera a que termine navegar', async () => {
+    vi.spyOn(apiAdmin, 'obtenerUsuarios').mockRejectedValue(new apiAdmin.SinAutorizacion())
+    let terminarNavegacion = () => {}
+    navegar.mockReturnValue(
+      new Promise<void>((resolve) => {
+        terminarNavegacion = resolve
+      }),
+    )
 
-    expect(screen.getAllByText('Puntajes y Observaciones (1)').length).toBe(2)
-    expect(screen.getByText('"Increíble viaje"')).toBeInTheDocument()
-    expect(screen.getByText('5 / 5')).toBeInTheDocument()
+    renderizar()
+
+    await waitFor(() => expect(navegar).toHaveBeenCalledWith('/admin/login'))
+    expect(cerrarSesion).toHaveBeenCalledTimes(1)
+    // Mientras navegar no termine, no se ejecuta el finally
+    expect(screen.getByText(CARGANDO)).toBeInTheDocument()
+
+    terminarNavegacion()
+
+    await waitFor(() => expect(screen.queryByText(CARGANDO)).not.toBeInTheDocument())
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

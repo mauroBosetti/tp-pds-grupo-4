@@ -14,9 +14,9 @@ export default function BarraDeNavegacionAdmin() {
   const { pathname } = useLocation()
   const navegar = useNavigate()
 
-  function salir() {
+  async function salir() {
     cerrarSesion()
-    navegar('/admin/login')
+    await navegar('/admin/login')
   }
 
   return (

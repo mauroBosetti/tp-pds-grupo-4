@@ -19,24 +19,6 @@ interface OpcionesDeLlamada {
   body?: string
 }
 
-function encabezadosDeSalida(opciones: OpcionesDeLlamada): Record<string, string> {
-  const encabezados: Record<string, string> = {}
-  if (opciones.body) {
-    encabezados['Content-Type'] = 'application/json'
-  }
-  const requestId = obtenerRequestId()
-  if (requestId) {
-    encabezados['x-request-id'] = requestId
-  }
-  return encabezados
-}
-
-function nivelSegunEstado(estado: number) {
-  if (estado >= 500) return 'error'
-  if (estado >= 400) return 'warn'
-  return 'info'
-}
-
 async function llamarApiVuelos(
   operacion: string,
   detalle: Record<string, unknown>,
@@ -46,7 +28,8 @@ async function llamarApiVuelos(
   const duracionMs = () => Math.round((performance.now() - inicio) * 10) / 10
   try {
     const respuesta = await pedido()
-    const nivel = respuesta.status >= 500 ? 'error' : respuesta.status >= 400 ? 'warn' : 'info'
+    const nivelNoError = respuesta.status >= 400 ? 'warn' : 'info';
+    const nivel = respuesta.status >= 500 ? 'error' : nivelNoError
     logger[nivel](
       { operacion, estado: respuesta.status, duracionMs: duracionMs(), ...detalle },
       'llamada_api_vuelos',

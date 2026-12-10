@@ -31,11 +31,11 @@ export default function CrearHotel() {
     setEnviando(true)
     try {
       await crearHotel({ nombre, direccion, pais, ciudad, imagen })
-      navegar('/admin')
+      await navegar('/admin')
     } catch (fallo) {
       if (fallo instanceof SinAutorizacion) {
         cerrarSesion()
-        navegar('/admin/login')
+        await navegar('/admin/login')
         return
       }
       setError('No se pudo crear el hotel. Intentá de nuevo.')
@@ -109,9 +109,9 @@ export default function CrearHotel() {
             <Button
               type="button"
               variant="ghost"
-              onClick={() => {
+              onClick={async () => {
                 cerrarSesion()
-                navegar('/admin/login')
+                await navegar('/admin/login')
               }}
             >
               Cerrar sesión

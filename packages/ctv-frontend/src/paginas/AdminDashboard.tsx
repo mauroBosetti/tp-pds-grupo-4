@@ -67,10 +67,10 @@ export default function AdminDashboard() {
         setCompras(cmp)
         setPaquetesInteres(fav)
         setOpiniones(opi)
-      } catch (fallo) {
-        if (fallo instanceof SinAutorizacion) {
+      } catch (error) {
+        if (error instanceof SinAutorizacion) {
           cerrarSesion()
-          navegar('/admin/login')
+          await navegar('/admin/login')
           return
         }
         setError('No se pudieron cargar los datos del panel de administración.')
@@ -78,7 +78,7 @@ export default function AdminDashboard() {
         setCargando(false)
       }
     }
-    cargarDatos()
+    (async () => await cargarDatos())()
   }, [cerrarSesion, navegar])
 
   if (cargando) {
@@ -387,26 +387,29 @@ export default function AdminDashboard() {
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                      {usuarios.map((u) => (
-                        <tr key={u.id} className="hover:bg-muted/40">
-                          <td className="py-2.5 font-medium">{u.nombre}</td>
-                          <td className="py-2.5 text-muted-foreground">{u.email}</td>
-                          <td className="py-2.5">
+                      {usuarios.map((u) => {
+                        const colorNoAdmin = u.rol === 'agencia'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'bg-emerald-100 text-emerald-700';
+                        return (
+                            <tr key={u.id} className="hover:bg-muted/40">
+                              <td className="py-2.5 font-medium">{u.nombre}</td>
+                              <td className="py-2.5 text-muted-foreground">{u.email}</td>
+                              <td className="py-2.5">
                             <span
-                              className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${
-                                u.rol === 'administrador'
-                                  ? 'bg-purple-100 text-purple-700'
-                                  : u.rol === 'agencia'
-                                  ? 'bg-blue-100 text-blue-700'
-                                  : 'bg-emerald-100 text-emerald-700'
-                              }`}
+                                className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${
+                                    u.rol === 'administrador'
+                                        ? 'bg-purple-100 text-purple-700'
+                                        : colorNoAdmin
+                                }`}
                             >
                               {u.rol}
                             </span>
-                          </td>
-                          <td className="py-2.5 text-muted-foreground">{u.agencia ?? '—'}</td>
-                        </tr>
-                      ))}
+                              </td>
+                              <td className="py-2.5 text-muted-foreground">{u.agencia ?? '—'}</td>
+                            </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
