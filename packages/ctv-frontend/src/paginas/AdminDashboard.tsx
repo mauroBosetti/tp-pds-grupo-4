@@ -78,7 +78,7 @@ export default function AdminDashboard() {
         setCargando(false)
       }
     }
-    (async () => await cargarDatos())()
+    void cargarDatos()
   }, [cerrarSesion, navegar])
 
   if (cargando) {
